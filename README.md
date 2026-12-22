@@ -95,6 +95,8 @@ La página **Previa** (una por rival, en `previas/`, y en el menú la del próxi
 
 La página **Comparativa** pone al Leioa frente a cualquier equipo de la liga (por defecto, el próximo rival; se cambia con un desplegable) con el acumulado de la temporada: ritmo, eficiencia, diferencia de puntos en cada cuarto, tiro, rebote, balón, origen de los puntos y lo que permite cada defensa, con la media de la liga y el puesto de cada equipo en cada cifra.
 
+La página **Rankings** (`rankings.html`, enlazada desde el Resumen y desde Liga) dice en qué puesto está el Leioa en cada cifra de la temporada: puntos, tiros de 1, de 2 y de 3, rebotes, asistencias, pérdidas, faltas, origen de los puntos, eficiencia y lo que permite su defensa. Al tocar una cifra se abre la lista de todos los equipos con su total. El puesto sale de la media por partido, no del total, para que no pese haber jugado un partido más, y cada uno lleva su confianza (`metrics/rankings.py`).
+
 Cada término técnico lleva un botón **?** con su explicación (se toca en el móvil o se pasa el ratón en el ordenador), y cada página incluye **conclusiones automáticas**: estilo de juego, fortalezas, puntos débiles, jugadores clave, ideas para el partido y claves de cada partido. Las conclusiones salen de reglas fijas con umbrales explícitos (`metrics/insights.py`), no de un modelo de lenguaje, así que cada frase se puede comprobar con los números de la página.
 
 Hoja del cuerpo técnico (opcional, `staff.py`): posición, altura y disponibilidad de los jugadores en `data/plantilla.csv`. No se versiona porque el repositorio es público; en la publicación se escribe desde el secreto `PLANTILLA_CSV`. Solo guarda "disponible: sí/no", nunca el motivo.

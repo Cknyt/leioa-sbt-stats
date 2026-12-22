@@ -42,7 +42,7 @@
     if (!id) return;
     var target = document.getElementById(id);
     if (!target) return;
-    var details = target.matches("details") ? target : target.querySelector("details");
+    var details = target.matches("details") ? target : target.querySelector("details:not(.rank)");
     for (var el = target; el; el = el.parentElement) {
       if (el.tagName === "DETAILS") el.open = true;
     }
