@@ -37,7 +37,7 @@ Comandos habituales:
 
 ## Estructura
 
-- `src/leioa_stats/`: el código. `download.py` (descarga con caché), `parse.py` (JSON a tablas), `validate.py` (contraste del jugada a jugada con el box score) `history.py` (temporadas pasadas), `backtest.py` (prueba retrospectiva), `staff.py` (hoja del cuerpo técnico), `ai_report.py` (resumen redactado con GitHub Models) y `metrics/` (`basic.py`, `advanced.py`, `lineups.py`, `shots.py`, `quarters.py`, `origins.py`, `confidence.py`, `preview.py`, `rotation.py`, `turnovers.py`, `assists.py`, `fouls.py`, `adjusted.py`, `clutch.py`, `similarity.py`).
+- `src/leioa_stats/`: el código. `download.py` (descarga con caché), `parse.py` (JSON a tablas), `validate.py` (contraste del jugada a jugada con el box score) `history.py` (temporadas pasadas), `backtest.py` (prueba retrospectiva), `staff.py` (hoja del cuerpo técnico), `ai_report.py` (resumen redactado con GitHub Models) y `metrics/` (`basic.py`, `advanced.py`, `lineups.py`, `shots.py`, `quarters.py`, `origins.py`, `confidence.py`, `preview.py`, `rotation.py`, `turnovers.py`, `assists.py`, `fouls.py`, `adjusted.py`, `clutch.py`, `similarity.py`, `rankings.py`).
 - `data/raw/` y `data/processed/`: datos descargados y procesados. No se versionan.
 - `notebooks/`: exploración con Jupyter.
 - `src/leioa_stats/web/`: generación de la web (`build.py`, `charts.py`, `templates/` con Jinja2 y `static/style.css`). Se genera con `uv run python -m leioa_stats.web`.

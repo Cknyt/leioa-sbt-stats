@@ -1,8 +1,8 @@
 """Genera la web estática en site/.
 
 Páginas: la temporada del equipo, sus jugadores, sus temporadas pasadas, la comparativa con
-cualquier equipo de la liga, una por cada partido suyo y una por cada equipo de la liga
-(scouting de rivales).
+cualquier equipo de la liga, los rankings de la liga en cada cifra, una por cada partido suyo y
+una por cada equipo de la liga (scouting de rivales).
 """
 
 import hashlib
@@ -38,6 +38,7 @@ from leioa_stats.metrics.clutch import (
     timeout_rows,
     timeout_summary,
 )
+from leioa_stats.metrics.confidence import label as confidence_label
 from leioa_stats.metrics.confidence import league_spread
 from leioa_stats.metrics.fouls import bonus_minutes, foul_rows, foul_trouble
 from leioa_stats.metrics.insights import (
@@ -74,6 +75,7 @@ from leioa_stats.metrics.preview import (
     team_matchups,
 )
 from leioa_stats.metrics.quarters import QUARTER_COLUMNS, quarter_summary
+from leioa_stats.metrics.rankings import RANKINGS, Stat, ranking, ranking_games
 from leioa_stats.metrics.rotation import (
     availability,
     closers,
@@ -623,6 +625,65 @@ def comparison_page(tables, team_name, upcoming) -> dict:
     }
 
 
+def _ranking_values(stat: Stat, row: pd.Series) -> tuple[str, str | None]:
+    """Cifra y total de un equipo en un ranking, ya con formato."""
+    if pd.isna(row["valor"]):
+        value = "–"
+    else:
+        sign = "+" if stat.term in ("DIF/PJ", "NETO") and row["valor"] > 0 else ""
+        value = sign + number(row["valor"]) + (" %" if "%" in stat.name else "")
+    if stat.total:
+        return value, number(row["total"])
+    if stat.shots:
+        return value, f"{int(row['anotados'])}/{int(row['intentados'])}"
+    return value, None
+
+
+def rankings_page(tables: dict, team_name: str, upcoming: list[dict]) -> dict:
+    """Puesto del equipo en cada cifra y la lista completa de la liga (metrics/rankings.py)."""
+    games = ranking_games(tables["teams"], tables["origins"])
+    next_rival = next_rival_of(upcoming, team_name)
+    groups = []
+    for group_id, title, stats in RANKINGS:
+        items = []
+        for stat in stats:
+            full, average = ranking(games, stat)
+            rows = []
+            for name, row in full.iterrows():
+                value, total = _ranking_values(stat, row)
+                rows.append(
+                    {
+                        "name": display_name(name),
+                        "slug": slug(name),
+                        "own": name == team_name,
+                        "next": name == next_rival,
+                        "rank": int(row["puesto"]),
+                        "value": value,
+                        "total": total,
+                        "games": int(row["PJ"]),
+                    }
+                )
+            own = next(row for row in rows if row["own"])
+            z = full.loc[team_name, "z"]
+            items.append(
+                {
+                    "term": stat.term,
+                    "name": stat.name,
+                    "style": stat.direction == 0,
+                    "value": own["value"],
+                    "rank": own["rank"],
+                    "average": number(average),
+                    "confidence": confidence_label(z),
+                    "measured": pd.notna(z),
+                    "value_header": "Por partido" if stat.total else "Cifra",
+                    "total_header": "Total" if stat.total else "Anotados" if stat.shots else None,
+                    "rows": rows,
+                }
+            )
+        groups.append({"id": group_id, "title": title, "stats": items})
+    return {"groups": groups, "n_teams": games["team"].nunique()}
+
+
 TURNOVER_COLUMNS = ["Con robo", "Falta en ataque", "Otras", "% con robo"]
 
 
@@ -1037,6 +1098,13 @@ def build_site(
         "",
         active="league",
         **comparison_page(tables, team_name, upcoming),
+    )
+    render(
+        out_dir / "rankings.html",
+        "rankings.html.j2",
+        "",
+        active="league",
+        **rankings_page(tables, team_name, upcoming),
     )
     for match, stats, moves in own_matches:
         render(

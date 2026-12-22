@@ -1,0 +1,44 @@
+{% extends "base.html.j2" %}
+{% from "macros.html.j2" import how %}
+{% block title %}Rankings{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Rankings</h1>
+    <p class="hint">Puesto de {{ team_name }} entre los {{ n_teams }} equipos de la liga en cada cifra de la temporada. Toca una fila para ver la lista completa.</p>
+    {{ how("El puesto sale de la media por partido, no del total: así no gana quien ha jugado un partido más. Los porcentajes salen de los totales de la temporada. El 1.º es siempre el mejor: en pérdidas, faltas cometidas o puntos encajados, el que menos tiene. Las marcadas como \"estilo\" (ritmo, tiros de 2 y triples intentados) no son mejores ni peores: ahí el 1.º es el más alto. Con la misma cifra se comparte puesto. Las cifras por partido favorecen a los equipos que juegan más rápido; las que son en porcentaje o por 100 posesiones no dependen del ritmo.", "Cómo se ordena") }}
+    {{ how("Compara la distancia a la media de la liga con lo que varía esa cifra de un partido a otro. Confianza alta: 2 errores estándar o más. Media: entre 1,5 y 2. \"Cerca de la media\": la diferencia puede ser casualidad, aunque el puesto sea muy alto o muy bajo. \"Pocos partidos\": aún no se puede medir. Los datos se anotan a mano en la mesa; los tapones y las asistencias son los que más dependen de quién anota.", "Cuánto fiarse de cada puesto") }}
+  </div>
+</div>
+{% for group in groups %}
+<section id="{{ group.id }}">
+  <h2>{{ group.title }}</h2>
+  {% for s in group.stats %}
+  <details class="rank">
+    <summary>
+      <span class="rank-name"><span data-term="{{ s.term }}">{{ s.name }}</span>{% if s.style %} <small>estilo</small>{% endif %}</span>
+      <span class="rank-value"><b>{{ s.value }}</b> <small>media {{ s.average }}</small></span>
+      <span class="rank-track" aria-hidden="true">{% for n in range(1, n_teams + 1) %}<i{% if n == s.rank %} class="on"{% endif %}></i>{% endfor %}</span>
+      <span class="rank-place"><b>{{ s.rank }}.º</b> <small>de {{ n_teams }}</small></span>
+      <span class="rank-conf">{% if s.confidence %}<span class="conf {{ s.confidence }}">Confianza {{ s.confidence }}</span>{% elif s.measured %}Cerca de la media{% else %}Pocos partidos{% endif %}</span>
+    </summary>
+    <div class="table-wrap">
+      <table class="data">
+        <thead><tr><th>Equipo</th><th>Puesto</th><th>{{ s.value_header }}</th>{% if s.total_header %}<th>{{ s.total_header }}</th>{% endif %}<th>Partidos</th></tr></thead>
+        <tbody>
+        {% for row in s.rows %}
+          <tr class="{{ 'own' if row.own }}{{ ' next' if row.next }}">
+            <th><a href="equipos/{{ row.slug }}.html">{{ row.name }}</a>{% if row.next %} <span class="tag">próximo rival</span>{% endif %}</th>
+            <td>{{ row.rank }}.º</td><td><b>{{ row.value }}</b></td>{% if s.total_header %}<td>{{ row.total }}</td>{% endif %}<td>{{ row.games }}</td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </details>
+  {% endfor %}
+</section>
+{% endfor %}
+<p class="back"><a href="comparativa.html">Comparar {{ team_name }} con cualquier equipo, cifra a cifra →</a></p>
+{% include "glossary.html.j2" %}
+{% endblock %}

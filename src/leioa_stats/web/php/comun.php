@@ -15,6 +15,7 @@ const PAGES = [
     'index.html' => 'Resumen',
     'jugadores.html' => 'Jugadores',
     'comparativa.html' => 'Comparativa',
+    'rankings.html' => 'Rankings',
 ];
 const SECTIONS = [
     'partidos' => 'Partidos',

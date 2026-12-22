@@ -6,7 +6,7 @@ import pandas as pd
 import pytest
 
 from leioa_stats import parse
-from leioa_stats.metrics import league
+from leioa_stats.metrics import league, rankings
 from leioa_stats.web import build, charts
 
 FIXTURES = Path(__file__).parent / "fixtures"
@@ -55,6 +55,7 @@ def test_build_site_creates_pages(site):
         out / "jugadores.html",
         out / "temporadas.html",
         out / "comparativa.html",
+        out / "rankings.html",
         out / "partidos" / "99138.html",
         out / "previas" / "easo-basket.html",
         out / "equipos" / "leioa-sbt.html",
@@ -160,6 +161,21 @@ def test_comparison_page(site):
     assert 'href="comparativa.html#easo-basket"' in index
     team = (out / "equipos" / "easo-basket.html").read_text(encoding="utf-8")
     assert 'href="../comparativa.html#easo-basket"' in team
+
+
+def test_rankings_page(site):
+    out, _ = site
+    html = (out / "rankings.html").read_text(encoding="utf-8")
+    assert 'aria-current="page">Liga' in html
+    assert html.count('<details class="rank">') == len(rankings.STATS)
+    # Leioa ganó 76-70: 1.º en puntos, con el total y los partidos en la lista.
+    points = html.split('data-term="PTS/PJ"')[1].split("</details>")[0]
+    assert "<b>1.º</b> <small>de 2</small>" in points
+    assert "<td><b>76</b></td><td>76</td><td>1</td>" in points
+    # Con un partido no se puede medir la confianza de una cifra de volumen.
+    assert "Pocos partidos" in points
+    for page in ("index.html", "liga.html"):
+        assert 'href="rankings.html"' in (out / page).read_text(encoding="utf-8")
 
 
 @pytest.mark.parametrize(
